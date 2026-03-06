@@ -859,7 +859,6 @@ const ring = document.getElementById('cur-ring');
 const lbl  = document.getElementById('cur-label');
 const mouse = {x:0,y:0};
 const rpos  = {x:0,y:0};
-let raf;
 
 document.addEventListener('pointermove', e => {
   mouse.x = e.clientX; mouse.y = e.clientY;
@@ -873,11 +872,6 @@ document.addEventListener('pointermove', e => {
   requestAnimationFrame(tick);
 })();
 
-const setCursorLabel = (text) => {
-  lbl.textContent = text;
-  lbl.style.opacity = text ? '1' : '0';
-};
-
 document.querySelectorAll('[data-panel], .brand-swatch, .web-card, .strat-node').forEach(el => {
   el.addEventListener('mouseenter', () => ring.classList.add('h'));
   el.addEventListener('mouseleave', () => ring.classList.remove('h'));
@@ -886,48 +880,28 @@ document.querySelectorAll('[data-panel], .brand-swatch, .web-card, .strat-node')
 /* ══ CHAPTER DATA ════════════════════════ */
 const CHAPTERS = [
   {
-    num:'01', name:'Brand Identity',
-    url:'brand.twinwaves.in',
+    num:'01', name:'Brand Identity', url:'brand.twinwaves.in',
     narr:{ n:'01 / 04', h:'Where identity\nbegins.', p:'Every great digital product starts with a mark. A colour. A feeling. Before a line of code is written, we define who you are.' },
-    layers: ['l-empty','l-brand'],
-    panel: {
-      tag:'Brand Identity', h:'The Foundation of Everything',
-      body:'Before pixels, before code — identity is the soul of your product. We build brand systems that work across every surface.',
-      points:['Visual language: logo, colour, typography','Voice and positioning strategy','Brand guidelines document','Asset library ready for production']
-    }
+    layer: 'l-brand',
+    panel: { tag:'Brand Identity', h:'The Foundation of Everything', body:'Before pixels, before code — identity is the soul of your product. We build brand systems that work across every surface and every scale.', points:['Visual language: logo, colour, typography','Voice and positioning strategy','Brand guidelines document','Asset library ready for production'] }
   },
   {
-    num:'02', name:'Web Design & Build',
-    url:'web.twinwaves.in',
+    num:'02', name:'Web Design & Build', url:'web.twinwaves.in',
     narr:{ n:'02 / 04', h:'Precision\nengineering.', p:'Your identity translated into pixels, interactions, and code. Performance-first, aesthetics-led, built to endure.' },
-    layers: ['l-brand','l-web'],
-    panel: {
-      tag:'Web Design & Build', h:'Precision Meets Aesthetics',
-      body:'We design and build bespoke digital products — not templates. Every component is crafted for your brand, your users, your goals.',
-      points:['UI/UX design in Figma','Custom-coded in React or Next.js','Performance optimised (Core Web Vitals)','CMS or headless backend integration']
-    }
+    layer: 'l-web',
+    panel: { tag:'Web Design & Build', h:'Precision Meets Aesthetics', body:'We design and build bespoke digital products — not templates. Every component is crafted for your brand, your users, your goals.', points:['UI/UX design in Figma','Custom-coded in React or Next.js','Performance optimised (Core Web Vitals)','CMS or headless backend integration'] }
   },
   {
-    num:'03', name:'Motion Direction',
-    url:'motion.twinwaves.in',
+    num:'03', name:'Motion Direction', url:'motion.twinwaves.in',
     narr:{ n:'03 / 04', h:'Alive in\nevery frame.', p:'Static is forgettable. Motion is the difference between a site people use and a site people share. We make things breathe.' },
-    layers: ['l-web','l-motion'],
-    panel: {
-      tag:'Motion Direction', h:'The Layer That Makes It Alive',
-      body:'Thoughtful animation transforms a good product into one people remember. We direct every transition, every micro-interaction.',
-      points:['Page transition choreography','Scroll-driven narrative sequences','Micro-interaction design','Video and motion content for campaigns']
-    }
+    layer: 'l-motion',
+    panel: { tag:'Motion Direction', h:'The Layer That Makes It Alive', body:'Thoughtful animation transforms a good product into one people remember and share. We direct every transition, every micro-interaction.', points:['Page transition choreography','Scroll-driven narrative sequences','Micro-interaction design','Video and motion content for campaigns'] }
   },
   {
-    num:'04', name:'Digital Strategy',
-    url:'strategy.twinwaves.in',
+    num:'04', name:'Digital Strategy', url:'strategy.twinwaves.in',
     narr:{ n:'04 / 04', h:'Measured.\nIterated.\nGrown.', p:'A beautiful product that nobody finds is a failed product. Strategy closes the loop — from launch to measurable, lasting growth.' },
-    layers: ['l-motion','l-strategy'],
-    panel: {
-      tag:'Digital Strategy', h:'From Launch to Growth',
-      body:'We architect the path from visibility to conversion. Audience insight, channel strategy, and growth architecture built around your goals.',
-      points:['Audience research and segmentation','SEO architecture and content strategy','Performance analytics and reporting','Channel planning and paid strategy']
-    }
+    layer: 'l-strategy',
+    panel: { tag:'Digital Strategy', h:'From Launch to Growth', body:'We architect the path from visibility to conversion. Audience insight, channel strategy, and growth architecture built around your goals.', points:['Audience research and segmentation','SEO architecture and content strategy','Performance analytics and reporting','Channel planning and paid strategy'] }
   },
 ];
 
@@ -941,194 +915,191 @@ CHAPTERS.forEach((ch, i) => {
   l.className = 'prog-dot-label';
   l.textContent = ch.name;
   d.appendChild(l);
-  d.addEventListener('click', () => {
-    const spacer = document.querySelectorAll('.chapter-spacer')[i];
-    spacer.scrollIntoView({behavior:'smooth'});
-  });
+  d.addEventListener('click', () => goToChapter(i));
   prog.appendChild(d);
 });
-document.body.appendChild(prog);
 
 const setActive = (i) => {
-  document.querySelectorAll('.prog-dot').forEach((d,j) => {
-    d.classList.toggle('active', j===i);
-  });
+  document.querySelectorAll('.prog-dot').forEach((d,j) => d.classList.toggle('active', j===i));
 };
 
 /* ══ INTRO ANIMATION ════════════════════ */
-const tl0 = gsap.timeline({delay:.3});
-tl0.to('.intro-eyebrow', {opacity:1, y:0, duration:.9, ease:'power3.out'})
-   .to('.intro-h',       {opacity:1, y:0, duration:1.2, ease:'power4.out'}, '-=.5')
-   .to('.intro-sub',     {opacity:1, y:0, duration:1.0, ease:'power3.out'}, '-=.6')
-   .to('.intro-scroll',  {opacity:1, duration:.8, ease:'power2.out'}, '-=.3');
+gsap.timeline({delay:.3})
+  .to('.intro-eyebrow', {opacity:1, y:0, duration:.9, ease:'power3.out'})
+  .to('.intro-h',       {opacity:1, y:0, duration:1.2, ease:'power4.out'}, '-=.5')
+  .to('.intro-sub',     {opacity:1, y:0, duration:1.0, ease:'power3.out'}, '-=.6')
+  .to('.intro-scroll',  {opacity:1, duration:.8, ease:'power2.out'}, '-=.3');
 
-/* ══ CHAPTER ENGINE ══════════════════════ */
+/* ══ LAYER ENGINE ════════════════════════
+   Simple, mobile-proof:
+   - All layers opacity:0 display:block always
+   - Active layer gets opacity:1
+   - No clip, no pointer-events tricks
+   - Animations fire when layer becomes active
+════════════════════════════════════════ */
+const ALL_LAYERS = ['l-brand','l-web','l-motion','l-strategy'];
 let currentCh = -1;
-const chLabel    = document.getElementById('ch-label');
-const chNumEl    = document.getElementById('ch-num-el');
-const chNameEl   = document.getElementById('ch-name-el');
-const narrativeEl= document.getElementById('narrative');
-const narrNum    = document.getElementById('narr-num');
-const narrH      = document.getElementById('narr-h');
-const narrP      = document.getElementById('narr-p');
-const deviceUrl  = document.getElementById('device-url');
+let animating  = false;
 
-const showLayer = (id, show) => {
+/* Force all layers to exist and be invisible */
+ALL_LAYERS.forEach(id => {
   const el = document.getElementById(id);
-  if (!el) return;
-  if (show) {
-    el.style.opacity = '1';
-    el.classList.add('active');
-  } else {
-    el.style.opacity = '0';
-    el.classList.remove('active');
-  }
-};
+  if (el) { el.style.opacity='0'; el.style.pointerEvents='none'; }
+});
+/* Hide empty layer — not needed once chapters start */
+const emptyEl = document.getElementById('l-empty');
+if (emptyEl) emptyEl.style.opacity = '1';
 
-/* ── Brand chapter animations ── */
+const chLabel  = document.getElementById('ch-label');
+const chNumEl  = document.getElementById('ch-num-el');
+const chNameEl = document.getElementById('ch-name-el');
+const narrativeEl = document.getElementById('narrative');
+const narrNum  = document.getElementById('narr-num');
+const narrH    = document.getElementById('narr-h');
+const narrP    = document.getElementById('narr-p');
+const deviceUrl= document.getElementById('device-url');
+
+/* ── Brand animation ── */
 const animBrand = () => {
-  const path = document.getElementById('brand-path');
+  const layer = document.getElementById('l-brand');
+  const path  = document.getElementById('brand-path');
   if (!path) return;
-  const len = path.getTotalLength();
-  gsap.set(path, {strokeDasharray:len, strokeDashoffset:len});
-  gsap.to(document.querySelector('.brand-grid'), {opacity:1, duration:.5});
+  /* Reset */
+  const len = path.getTotalLength() || 400;
+  gsap.set(path, {strokeDasharray:len, strokeDashoffset:len, opacity:1});
+  gsap.set(layer.querySelector('.brand-grid'),     {opacity:0});
+  gsap.set(layer.querySelector('.brand-wordmark'), {opacity:0, y:8});
+  gsap.set(layer.querySelector('.brand-tagline'),  {opacity:0});
+  gsap.set(layer.querySelector('.brand-palette'),  {opacity:0});
+  gsap.set('#chip-brand', {opacity:0, scale:.85});
+
+  gsap.to(layer.querySelector('.brand-grid'), {opacity:1, duration:.5});
   gsap.to(path, {strokeDashoffset:0, duration:1.4, ease:'power2.inOut'});
-  gsap.to('.brand-wordmark', {opacity:1, y:0, duration:.8, delay:.9, ease:'power3.out'});
-  gsap.to('.brand-tagline',  {opacity:1, duration:.6, delay:1.2, ease:'power2.out'});
-  gsap.to('.brand-palette',  {opacity:1, duration:.6, delay:1.4, ease:'power2.out'});
-  gsap.to('#chip-brand',     {opacity:1, scale:1, duration:.5, delay:1.6, ease:'back.out(2)'});
+  gsap.to(layer.querySelector('.brand-wordmark'), {opacity:1, y:0, duration:.8, delay:.9, ease:'power3.out'});
+  gsap.to(layer.querySelector('.brand-tagline'),  {opacity:1, duration:.6, delay:1.2});
+  gsap.to(layer.querySelector('.brand-palette'),  {opacity:1, duration:.6, delay:1.4});
+  gsap.to('#chip-brand', {opacity:1, scale:1, duration:.5, delay:1.6, ease:'back.out(2)'});
 };
 
-/* ── Web chapter animations ── */
+/* ── Web animation ── */
 const animWeb = () => {
-  const nav   = document.getElementById('web-nav');
-  const hero  = document.getElementById('web-hero');
-  const cards = document.getElementById('web-cards');
-  const wh1   = document.getElementById('wh1');
-  const wh2   = document.getElementById('wh2');
-  const sub   = document.getElementById('web-sub');
-  const cta   = document.getElementById('web-cta');
+  const layer = document.getElementById('l-web');
+  const nav   = layer.querySelector('#web-nav');
+  const hero  = layer.querySelector('#web-hero');
+  const cards = layer.querySelector('#web-cards');
+  const wh1   = layer.querySelector('#wh1');
+  const wh2   = layer.querySelector('#wh2');
+  const sub   = layer.querySelector('#web-sub');
+  const cta   = layer.querySelector('#web-cta');
+
+  gsap.set(nav,   {opacity:0, y:-10});
+  gsap.set(hero,  {opacity:0, y:10});
+  gsap.set(cards, {opacity:0, y:8});
+  if(wh1) wh1.classList.remove('in');
+  if(wh2) wh2.classList.remove('in');
+  if(sub) sub.classList.remove('in');
+  if(cta) cta.classList.remove('in');
+  gsap.set('#chip-web', {opacity:0, scale:.85});
 
   gsap.to(nav,   {opacity:1, y:0, duration:.6, ease:'power3.out'});
   gsap.to(hero,  {opacity:1, y:0, duration:.7, delay:.2, ease:'power3.out'});
-  setTimeout(()=>{ wh1.classList.add('in'); }, 350);
-  setTimeout(()=>{ wh2.classList.add('in'); }, 500);
-  setTimeout(()=>{ sub.classList.add('in'); }, 700);
-  setTimeout(()=>{ cta.classList.add('in'); }, 750);
+  setTimeout(()=>{ if(wh1) wh1.classList.add('in'); }, 350);
+  setTimeout(()=>{ if(wh2) wh2.classList.add('in'); }, 500);
+  setTimeout(()=>{ if(sub) sub.classList.add('in'); }, 700);
+  setTimeout(()=>{ if(cta) cta.classList.add('in'); }, 750);
   gsap.to(cards, {opacity:1, y:0, duration:.6, delay:.7, ease:'power3.out'});
   gsap.to('#chip-web', {opacity:1, scale:1, duration:.5, delay:1.0, ease:'back.out(2)'});
 };
 
-/* ── Motion chapter animations ── */
+/* ── Motion animation ── */
 const animMotion = () => {
-  const title = document.getElementById('mot-title');
-  const bars  = document.getElementById('mot-bars');
-  const floats= document.querySelectorAll('.motion-float');
-  gsap.to(title, {opacity:1, y:0, duration:.8, ease:'power3.out'});
-  gsap.to(bars,  {opacity:1, duration:.6, delay:.4, ease:'power2.out'});
-  floats.forEach((f,i) => gsap.to(f, {opacity:1, duration:.5, delay:.6 + i*.15}));
+  const layer = document.getElementById('l-motion');
+  const title = layer.querySelector('#mot-title');
+  const bars  = layer.querySelector('#mot-bars');
+  if(title) gsap.set(title, {opacity:0, y:10});
+  if(bars)  gsap.set(bars,  {opacity:0});
+  layer.querySelectorAll('.motion-float').forEach(f => gsap.set(f,{opacity:0}));
+  gsap.set('#chip-motion', {opacity:0, scale:.85});
+
+  if(title) gsap.to(title, {opacity:1, y:0, duration:.8, ease:'power3.out'});
+  if(bars)  gsap.to(bars,  {opacity:1, duration:.6, delay:.4});
+  layer.querySelectorAll('.motion-float').forEach((f,i) => gsap.to(f,{opacity:1,duration:.5,delay:.6+i*.15}));
   gsap.to('#chip-motion', {opacity:1, scale:1, duration:.5, delay:1.0, ease:'back.out(2)'});
 };
 
-/* ── Strategy chapter animations ── */
+/* ── Strategy animation ── */
 const animStrategy = () => {
-  const svg   = document.getElementById('strat-svg');
-  const nodes = document.querySelectorAll('.strat-node');
-  const stats = document.querySelectorAll('.strat-stat');
-  const center= document.getElementById('strat-center');
-  const screen= document.getElementById('device-screen');
+  const layer  = document.getElementById('l-strategy');
+  const svg    = document.getElementById('strat-svg');
+  const nodes  = layer.querySelectorAll('.strat-node');
+  const stats  = layer.querySelectorAll('.strat-stat');
+  const center = document.getElementById('strat-center');
+  const screen = document.getElementById('device-screen');
 
-  /* Show nodes with stagger */
-  nodes.forEach((n,i) => setTimeout(()=> n.classList.add('in'), i*150));
+  nodes.forEach(n => { n.classList.remove('in'); gsap.set(n,{opacity:0,scale:.6}); });
+  stats.forEach(s => gsap.set(s,{opacity:0}));
+  if(center) gsap.set(center,{opacity:0});
+  if(svg) svg.innerHTML='';
+  gsap.set('#chip-strategy',{opacity:0,scale:.85});
 
-  /* Draw connecting lines between nodes using SVG */
+  nodes.forEach((n,i) => {
+    setTimeout(()=>{
+      n.classList.add('in');
+      gsap.to(n,{opacity:1,scale:1,duration:.4,ease:'back.out(2)'});
+    }, i*150);
+  });
+
   setTimeout(()=>{
+    if(!svg || !screen) return;
     const sRect = screen.getBoundingClientRect();
-    svg.innerHTML = '';
     const ns = Array.from(nodes);
     const pairs = [[0,1],[0,2],[1,3],[2,3],[0,3],[1,2]];
-    pairs.forEach(([a,b], i) => {
+    pairs.forEach(([a,b],i) => {
       const ra = ns[a].getBoundingClientRect();
       const rb = ns[b].getBoundingClientRect();
-      const x1 = ra.left + ra.width/2  - sRect.left;
-      const y1 = ra.top  + ra.height/2 - sRect.top;
-      const x2 = rb.left + rb.width/2  - sRect.left;
-      const y2 = rb.top  + rb.height/2 - sRect.top;
+      const x1 = ra.left+ra.width/2-sRect.left, y1=ra.top+ra.height/2-sRect.top;
+      const x2 = rb.left+rb.width/2-sRect.left, y2=rb.top+rb.height/2-sRect.top;
       const line = document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.setAttribute('x1',x1); line.setAttribute('y1',y1);
-      line.setAttribute('x2',x2); line.setAttribute('y2',y2);
-      line.setAttribute('stroke','rgba(139,28,28,0.25)');
+      line.setAttribute('x1',x1);line.setAttribute('y1',y1);
+      line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+      line.setAttribute('stroke','rgba(139,28,28,0.3)');
       line.setAttribute('stroke-width','1');
       const len = Math.sqrt((x2-x1)**2+(y2-y1)**2);
-      line.style.strokeDasharray = len;
-      line.style.strokeDashoffset = len;
+      line.style.cssText = `stroke-dasharray:${len};stroke-dashoffset:${len};transition:stroke-dashoffset ${.5+i*.08}s ease ${.3+i*.08}s`;
       svg.appendChild(line);
-      gsap.to(line, {strokeDashoffset:0, duration:.6, delay:.3+i*.08, ease:'power2.inOut',
-        attr:{strokeDashoffset:0}});
-      setTimeout(()=>{
-        line.style.strokeDashoffset='0';
-      }, (300+i*80));
+      setTimeout(()=>{ line.style.strokeDashoffset='0'; }, 50);
     });
-  }, 200);
+  }, 400);
 
-  /* Count-up stats */
-  stats.forEach((s,i) => {
-    gsap.to(s, {opacity:1, duration:.5, delay:.5+i*.15, ease:'power2.out'});
+  stats.forEach((s,i)=>{
+    gsap.to(s,{opacity:1,duration:.5,delay:.5+i*.15});
     const valEl = s.querySelector('.strat-val');
-    if (valEl) {
+    if(valEl){
       const target = parseInt(valEl.dataset.target);
-      gsap.fromTo({v:0},{v:0},{v:target, duration:2, delay:.8+i*.15, ease:'power3.out',
-        onUpdate: function(){ valEl.textContent = Math.round(this.targets()[0].v); }
+      gsap.fromTo({v:0},{v:0},{v:target,duration:2,delay:.8+i*.15,ease:'power3.out',
+        onUpdate:function(){ valEl.textContent=Math.round(this.targets()[0].v); }
       });
     }
   });
-
-  gsap.to(center, {opacity:1, duration:.6, delay:.7, ease:'power3.out'});
-  gsap.to('#chip-strategy', {opacity:1, scale:1, duration:.5, delay:1.2, ease:'back.out(2)'});
+  if(center) gsap.to(center,{opacity:1,duration:.6,delay:.7});
+  gsap.to('#chip-strategy',{opacity:1,scale:1,duration:.5,delay:1.2,ease:'back.out(2)'});
 };
 
-/* ── Reset layer ── */
-const resetLayer = (id) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  /* Brand */
-  const path = el.querySelector('.brand-svg path');
-  if (path) { gsap.set(path, {strokeDashoffset: 1000}); }
-  el.querySelectorAll('.brand-wordmark,.brand-tagline,.brand-palette,.brand-grid').forEach(e=>{
-    gsap.set(e, {opacity:0, y: e.classList.contains('brand-wordmark') ? 8 : 0});
-  });
-  /* Web */
-  const nav=el.querySelector('#web-nav'),hero=el.querySelector('#web-hero'),cards=el.querySelector('#web-cards');
-  if(nav){gsap.set(nav,{opacity:0,y:-10});}
-  if(hero){gsap.set(hero,{opacity:0,y:10});}
-  if(cards){gsap.set(cards,{opacity:0,y:8});}
-  el.querySelectorAll('.web-hero-h .line span').forEach(s=>s.classList.remove('in'));
-  const sub2=el.querySelector('#web-sub'); if(sub2) sub2.classList.remove('in');
-  const cta2=el.querySelector('#web-cta'); if(cta2) cta2.classList.remove('in');
-  /* Motion */
-  const mt=el.querySelector('#mot-title'),mb=el.querySelector('#mot-bars');
-  if(mt){gsap.set(mt,{opacity:0,y:10});}
-  if(mb){gsap.set(mb,{opacity:0});}
-  el.querySelectorAll('.motion-float').forEach(f=>gsap.set(f,{opacity:0}));
-  /* Strategy */
-  el.querySelectorAll('.strat-node').forEach(n=>n.classList.remove('in'));
-  el.querySelectorAll('.strat-stat').forEach(s=>gsap.set(s,{opacity:0}));
-  const sc=el.querySelector('#strat-center'); if(sc)gsap.set(sc,{opacity:0});
-  const ss=el.querySelector('#strat-svg'); if(ss)ss.innerHTML='';
-  /* Chips */
-  el.querySelectorAll('.detail-chip').forEach(c=>gsap.set(c,{opacity:0,scale:.85}));
-};
+const ANIM_FNS = { 'l-brand':animBrand, 'l-web':animWeb, 'l-motion':animMotion, 'l-strategy':animStrategy };
 
-/* ── Enter chapter ── */
+/* ── Switch to chapter i ── */
 const enterChapter = (i) => {
-  if (i === currentCh) return;
-  const ch = CHAPTERS[i];
-  currentCh = i;
+  if (i === currentCh || animating) return;
+  animating = true;
 
-  /* Update label */
+  const prev = currentCh;
+  currentCh = i;
+  const ch = CHAPTERS[i];
+
+  /* Update UI chrome */
   chNumEl.textContent  = ch.num;
   chNameEl.textContent = ch.name;
-  deviceUrl.textContent = ch.url;
+  if(deviceUrl) deviceUrl.textContent = ch.url;
   chLabel.classList.add('vis');
   prog.classList.add('vis');
   setActive(i);
@@ -1140,119 +1111,117 @@ const enterChapter = (i) => {
     narrH.innerHTML     = ch.narr.h.replace(/\n/g,'<br/>');
     narrP.textContent   = ch.narr.p;
     narrativeEl.classList.add('vis');
-  }, 200);
+  }, 250);
 
-  /* Layer transition */
-  ch.layers.forEach((id, li) => {
-    if (li === 0) {
-      /* Fade out previous layer */
-      gsap.to(document.getElementById(id), {opacity:0, duration:.5, ease:'power2.in',
-        onComplete:() => { showLayer(id, false); resetLayer(id); }
-      });
-    } else {
-      /* Fade in new layer */
-      setTimeout(()=>{
-        showLayer(id, true);
-        gsap.fromTo(document.getElementById(id),
-          {opacity:0}, {opacity:1, duration:.6, ease:'power2.out'});
-        /* Run chapter animation */
-        if (id === 'l-brand')    animBrand();
-        if (id === 'l-web')      animWeb();
-        if (id === 'l-motion')   animMotion();
-        if (id === 'l-strategy') animStrategy();
-      }, 300);
+  /* Hide empty layer */
+  if(emptyEl) gsap.to(emptyEl, {opacity:0, duration:.3});
+
+  /* Fade out previous */
+  if (prev >= 0 && prev !== i) {
+    const prevLayer = document.getElementById(CHAPTERS[prev].layer);
+    if (prevLayer) {
+      gsap.to(prevLayer, {opacity:0, duration:.4, ease:'power2.in', onComplete:()=>{
+        prevLayer.style.pointerEvents = 'none';
+      }});
     }
-  });
+  }
+
+  /* Fade in new layer */
+  const newLayer = document.getElementById(ch.layer);
+  if (newLayer) {
+    setTimeout(()=>{
+      newLayer.style.pointerEvents = 'all';
+      gsap.fromTo(newLayer, {opacity:0}, {opacity:1, duration:.5, ease:'power2.out',
+        onComplete:()=>{ animating = false; }
+      });
+      const fn = ANIM_FNS[ch.layer];
+      if (fn) fn();
+    }, prev >= 0 ? 350 : 50);
+  } else {
+    animating = false;
+  }
 };
 
-/* ══ SCROLLTRIGGER PER CHAPTER ══════════ */
-/* Show empty screen first, then brand layer on load */
-showLayer('l-empty', true);
-gsap.set('#l-empty', {opacity:1});
-
-/* Pre-show brand layer hidden but ready */
-document.getElementById('l-brand').style.opacity = '0';
-
+/* ══ SCROLL-BASED CHAPTER DETECTION ═════
+   Primary driver — works on all devices.
+   Watches which spacer is in the viewport.
+════════════════════════════════════════ */
 const spacers = document.querySelectorAll('.chapter-spacer');
-spacers.forEach((sp, i) => {
-  ScrollTrigger.create({
-    trigger: sp,
-    start: 'top 60%',
-    end: 'bottom 40%',
-    onEnter:      () => enterChapter(i),
-    onEnterBack:  () => enterChapter(i),
-  });
-});
 
-/* ── Fallback: trigger ch0 on load after short delay ──
-   Handles local file / slow ScrollTrigger init */
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    if (currentCh === -1) {
-      showLayer('l-empty', false);
-      enterChapter(0);
+const detectChapter = () => {
+  const vh = window.innerHeight;
+  let bestIdx = -1, bestScore = -Infinity;
+  spacers.forEach((sp, i) => {
+    const r = sp.getBoundingClientRect();
+    /* Score = how much of the spacer center is near viewport center */
+    const center = r.top + r.height/2;
+    const score  = -(Math.abs(center - vh/2));
+    if (r.top < vh * 0.75 && r.bottom > vh * 0.25) {
+      if (score > bestScore) { bestScore = score; bestIdx = i; }
     }
-  }, 800);
+  });
+  if (bestIdx >= 0 && bestIdx !== currentCh) enterChapter(bestIdx);
+};
+
+window.addEventListener('scroll', detectChapter, {passive:true});
+window.addEventListener('touchmove', detectChapter, {passive:true});
+
+/* Fire once on load */
+window.addEventListener('load', ()=>{
+  setTimeout(detectChapter, 200);
+  setTimeout(()=>{ if(currentCh===-1) enterChapter(0); }, 600);
+});
+document.addEventListener('DOMContentLoaded', ()=>{
+  setTimeout(()=>{ if(currentCh===-1) enterChapter(0); }, 400);
 });
 
-/* Also trigger based on raw scroll position as fallback */
-let lastScrollFallback = -1;
-window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  const chaptersEl = document.getElementById('chapters');
+/* Progress dot click — scroll to spacer */
+document.querySelectorAll('.prog-dot').forEach((d,i)=>{
+  d.addEventListener('click',()=> goToChapter(i));
+});
+const goToChapter = (i) => {
+  spacers[i]?.scrollIntoView({behavior:'smooth',block:'center'});
+};
+
+/* Hide stage UI when outside chapters */
+const chaptersEl = document.getElementById('chapters');
+const checkBounds = () => {
   if (!chaptersEl) return;
-  const chapStart = chaptersEl.offsetTop;
-  const chapH = chaptersEl.offsetHeight / 4;
-  const idx = Math.min(3, Math.max(0, Math.floor((y - chapStart + window.innerHeight * 0.4) / chapH)));
-  if (y >= chapStart - window.innerHeight * 0.6 && idx !== lastScrollFallback) {
-    lastScrollFallback = idx;
-    enterChapter(idx);
-  }
-}, { passive: true });
+  const r = chaptersEl.getBoundingClientRect();
+  const inView = r.top < window.innerHeight * 0.8 && r.bottom > window.innerHeight * 0.2;
+  chLabel.classList.toggle('vis', inView);
+  prog.classList.toggle('vis', inView);
+  if (!inView) narrativeEl.classList.remove('vis');
+};
+window.addEventListener('scroll', checkBounds, {passive:true});
 
-/* Show/hide stage UI based on chapters section */
-ScrollTrigger.create({
-  trigger: '#chapters',
-  start: 'top 80%',
-  end: 'bottom 20%',
-  onLeave: () => {
-    chLabel.classList.remove('vis');
-    narrativeEl.classList.remove('vis');
-    prog.classList.remove('vis');
-  },
-  onEnterBack: () => {
-    chLabel.classList.add('vis');
-    narrativeEl.classList.add('vis');
-    prog.classList.add('vis');
+/* Device subtle tilt on scroll */
+let lastTiltY = 0;
+window.addEventListener('scroll', ()=>{
+  if(!chaptersEl) return;
+  const r = chaptersEl.getBoundingClientRect();
+  const p = 1 - (r.top / window.innerHeight);
+  const tiltY = Math.sin(Math.max(0,Math.min(1,p)) * Math.PI * 2) * 3;
+  if(Math.abs(tiltY-lastTiltY)>.05){
+    gsap.to('#device',{rotateY:tiltY,duration:.6,ease:'power2.out'});
+    lastTiltY = tiltY;
   }
-});
-
-/* Device tilt on scroll */
-ScrollTrigger.create({
-  trigger: '#chapters',
-  start: 'top top',
-  end: 'bottom bottom',
-  scrub: 2,
-  onUpdate: self => {
-    const p = self.progress;
-    const tiltY = Math.sin(p * Math.PI * 2) * 4;
-    gsap.to('#device', {rotateY: tiltY, duration:.5, ease:'none'});
-  }
-});
+},{passive:true});
 
 /* ══ OUTRO ANIMATIONS ════════════════════ */
-ScrollTrigger.create({
-  trigger: '#outro',
-  start: 'top 75%',
-  once: true,
-  onEnter: () => {
-    gsap.timeline()
-      .to('.outro-label',{opacity:1,y:0,duration:.7,ease:'power3.out'})
-      .to('.outro-h',    {opacity:1,y:0,duration:1.1,ease:'power4.out'},'-=.3')
-      .to('.outro-sub',  {opacity:1,y:0,duration:.9,ease:'power3.out'},'-=.5')
-      .to('.outro-btns', {opacity:1,y:0,duration:.8,ease:'power3.out'},'-=.4');
-  }
-});
+const outroObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      gsap.timeline()
+        .to('.outro-label',{opacity:1,y:0,duration:.7,ease:'power3.out'})
+        .to('.outro-h',    {opacity:1,y:0,duration:1.1,ease:'power4.out'},'-=.3')
+        .to('.outro-sub',  {opacity:1,y:0,duration:.9,ease:'power3.out'},'-=.5')
+        .to('.outro-btns', {opacity:1,y:0,duration:.8,ease:'power3.out'},'-=.4');
+      outroObs.disconnect();
+    }
+  });
+}, { threshold: 0.2 });
+outroObs.observe(document.getElementById('outro'));
 
 /* ══ SIDE PANEL ══════════════════════════ */
 const panel     = document.getElementById('side-panel');
