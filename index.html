@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Anatomy of a Digital Product</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+:root {
+  --bg:#070707; --red:#8B1C1C; --red-l:#c0392b;
+  --text:#ece8e1; --text-2:#6e6b67; --text-3:#2a2a28;
+  --border:rgba(255,255,255,0.07);
+  --fd:'Syne',sans-serif; --fb:'DM Sans',sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:auto;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:var(--fb); overflow-x:hidden;
+  -webkit-font-smoothing:antialiased; cursor:none;
+}
+::selection{background:rgba(139,28,28,0.3);color:#fff;}
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#1f1f1f;}
+
+/* ── CURSOR ── */
+#cur-dot{
+  position:fixed;top:0;left:0;z-index:9999;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);pointer-events:none;
+  transform:translate(-50%,-50%);will-change:transform;
+}
+#cur-ring{
+  position:fixed;top:0;left:0;z-index:9998;
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(139,28,28,0.5);pointer-events:none;
+  transform:translate(-50%,-50%);will-change:transform;
+  transition:width .25s var(--ease),height .25s var(--ease),border-color .25s;
+}
+#cur-ring.h{width:50px;height:50px;border-color:rgba(139,28,28,0.9);}
+#cur-label{
+  position:fixed;top:0;left:0;z-index:9997;
+  font-family:var(--fd);font-size:8.5px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--red);pointer-events:none;opacity:0;white-space:nowrap;
+  transform:translate(-50%,-50%);transition:opacity .2s;
+  margin-top:28px;
+}
+@media(pointer:coarse){#cur-dot,#cur-ring,#cur-label{display:none;}}
+
+/* ── INTRO ── */
+#intro{
+  height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:0 40px;position:relative;overflow:hidden;
+}
+.intro-mesh{
+  position:absolute;inset:-20%;width:140%;height:140%;
+  background:
+    radial-gradient(ellipse 50% 40% at 20% 30%,rgba(120,15,15,0.5) 0%,transparent 60%),
+    radial-gradient(ellipse 45% 50% at 80% 70%,rgba(80,8,8,0.4) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 35% at 55% 15%,rgba(55,5,5,0.3) 0%,transparent 55%);
+  filter:blur(50px);animation:mesh 14s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes mesh{
+  0%{transform:translate(0,0) scale(1);}
+  50%{transform:translate(3%,-4%) scale(1.07);}
+  100%{transform:translate(-3%,3%) scale(.97);}
+}
+.intro-eyebrow{
+  font-family:var(--fd);font-size:10px;letter-spacing:.32em;
+  text-transform:uppercase;color:var(--red);margin-bottom:36px;
+  opacity:0;transform:translateY(12px);
+}
+.intro-h{
+  font-family:var(--fd);font-size:clamp(44px,8vw,110px);
+  font-weight:800;letter-spacing:-.045em;line-height:.95;
+  color:var(--text);max-width:900px;
+  opacity:0;transform:translateY(24px);
+}
+.intro-h span{color:var(--red);}
+.intro-sub{
+  font-size:clamp(14px,1.4vw,17px);color:var(--text-2);
+  font-weight:300;margin-top:32px;max-width:460px;line-height:1.8;
+  opacity:0;transform:translateY(16px);
+}
+.intro-scroll{
+  position:absolute;bottom:44px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;
+}
+.intro-scroll-label{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--text-3);}
+.intro-scroll-line{
+  width:1px;height:44px;
+  background:linear-gradient(to bottom,var(--red),transparent);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:.25;transform:scaleY(1);}
+  50%{opacity:.9;transform:scaleY(1.2);}
+}
+
+/* ── CHAPTER PROGRESS ── */
+#progress{
+  position:fixed;right:40px;top:50%;transform:translateY(-50%);
+  z-index:200;display:flex;flex-direction:column;gap:20px;
+  opacity:0;transition:opacity .4s;
+}
+#progress.vis{opacity:1;}
+.prog-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--text-3);cursor:pointer;
+  transition:background .3s,transform .3s;
+  position:relative;
+}
+.prog-dot.active{background:var(--red);transform:scale(1.5);}
+.prog-dot-label{
+  position:absolute;right:18px;top:50%;transform:translateY(-50%);
+  font-family:var(--fd);font-size:9px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--text-3);white-space:nowrap;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.prog-dot:hover .prog-dot-label{opacity:1;}
+
+/* ── CHAPTERS OUTER ── */
+#chapters{position:relative;min-height:1000vh;}
+/* Override — actual height set by spacers */
+#chapters .chapter-spacer:last-child{margin-bottom:0;}
+.chapter-spacer{height:250vh;}/* scroll space per chapter */
+@media(max-width:768px){.chapter-spacer{height:180vh;}}
+
+/* ── STICKY STAGE ── */
+#stage{
+  position:sticky;top:0;height:100vh;height:100svh;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.stage-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%,rgba(20,2,2,0.9) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* ── CHAPTER LABEL ── */
+#ch-label{
+  position:absolute;top:48px;left:64px;z-index:50;
+  display:flex;align-items:center;gap:20px;
+  opacity:0;transition:opacity .4s;
+}
+#ch-label.vis{opacity:1;}
+.ch-num{
+  font-family:var(--fd);font-size:11px;letter-spacing:.22em;
+  color:var(--red);
+}
+.ch-divider{width:32px;height:1px;background:rgba(139,28,28,.4);}
+.ch-name{
+  font-family:var(--fd);font-size:11px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--text-2);
+}
+
+/* ── DEVICE FRAME ── */
+#device{
+  position:relative;z-index:10;
+  width:clamp(320px,42vw,640px);
+  background:#0a0a0a;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.04),
+    0 40px 120px rgba(0,0,0,.8),
+    0 0 80px rgba(139,28,28,.06);
+  overflow:hidden;
+  transform:perspective(1200px) rotateY(0deg);
+  will-change:transform;
+}
+.device-bar{
+  height:42px;background:#0d0d0d;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  display:flex;align-items:center;padding:0 16px;gap:10px;
+  flex-shrink:0;
+}
+.device-dots{display:flex;gap:6px;}
+.device-dot{
+  width:10px;height:10px;border-radius:50%;
+}
+.device-dot:nth-child(1){background:rgba(255,90,90,.4);}
+.device-dot:nth-child(2){background:rgba(255,190,60,.3);}
+.device-dot:nth-child(3){background:rgba(80,200,100,.3);}
+.device-url{
+  flex:1;height:22px;background:rgba(255,255,255,.04);
+  border-radius:4px;margin:0 8px;
+  display:flex;align-items:center;padding:0 10px;
+  font-size:10px;color:var(--text-3);letter-spacing:.04em;
+}
+.device-screen{
+  width:100%;
+  aspect-ratio:16/10;
+  position:relative;overflow:hidden;
+  background:#070707;
+}
+
+/* ══════════════════════
+   SCREEN LAYERS
+   All layers stacked,
+   each chapter shows/hides
+══════════════════════ */
+.screen-layer{
+  position:absolute;inset:0;
+  opacity:0;pointer-events:none;
+}
+.screen-layer.active{pointer-events:all;}
+
+/* ── LAYER 0: EMPTY ── */
+#l-empty{
+  display:flex;align-items:center;justify-content:center;
+}
+.empty-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.empty-cursor{
+  width:1px;height:20px;background:rgba(255,255,255,.3);
+  animation:blink 1.1s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ── LAYER 1: BRAND ── */
+#l-brand{background:#070707;}
+.brand-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(139,28,28,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,28,28,.08) 1px,transparent 1px);
+  background-size:40px 40px;
+  opacity:0;
+}
+.brand-logo-wrap{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;
+}
+.brand-svg{overflow:visible;}
+.brand-svg path{
+  fill:none;stroke:var(--red);stroke-width:2;
+  stroke-dasharray:1000;stroke-dashoffset:1000;
+}
+.brand-wordmark{
+  font-family:var(--fd);font-size:clamp(18px,3vw,28px);
+  font-weight:800;letter-spacing:-.03em;color:var(--text);
+  opacity:0;transform:translateY(8px);
+}
+.brand-wordmark b{color:var(--red);}
+.brand-tagline{
+  font-family:var(--fd);font-size:clamp(7px,1vw,9px);
+  letter-spacing:.32em;text-transform:uppercase;
+  color:var(--text-3);opacity:0;
+}
+.brand-palette{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;opacity:0;
+}
+.brand-swatch{
+  width:20px;height:20px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.1);
+  cursor:pointer;transition:transform .2s;
+}
+.brand-swatch:hover{transform:scale(1.3);}
+
+/* ── LAYER 2: WEB ── */
+#l-web{background:#070707;}
+.web-layout{
+  position:absolute;inset:0;padding:20px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.web-nav-bar{
+  height:32px;background:rgba(255,255,255,.04);
+  border-radius:4px;border:1px solid var(--border);
+  display:flex;align-items:center;padding:0 12px;gap:8px;
+  opacity:0;transform:translateY(-10px);
+}
+.web-nav-logo{
+  font-family:var(--fd);font-size:9px;font-weight:700;
+  letter-spacing:.12em;color:var(--text);
+}
+.web-nav-logo b{color:var(--red);}
+.web-nav-links{display:flex;gap:10px;margin-left:auto;}
+.web-nav-link{
+  font-size:7px;letter-spacing:.08em;
+  color:var(--text-3);padding:2px 6px;
+  border-radius:2px;transition:color .2s;cursor:pointer;
+}
+.web-nav-link:hover{color:var(--text);}
+.web-hero-block{
+  flex:1;border-radius:6px;
+  background:linear-gradient(135deg,rgba(139,28,28,.15) 0%,rgba(7,7,7,1) 60%);
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;
+  justify-content:center;padding:24px;
+  opacity:0;transform:translateY(10px);
+  position:relative;overflow:hidden;
+}
+.web-hero-h{
+  font-family:var(--fd);font-size:clamp(14px,2.5vw,22px);
+  font-weight:800;letter-spacing:-.03em;
+  color:var(--text);line-height:1;margin-bottom:8px;
+}
+.web-hero-h .line{overflow:hidden;display:block;}
+.web-hero-h .line span{
+  display:block;transform:translateY(100%);
+  transition:transform .7s var(--ease);
+}
+.web-hero-h .line span.in{transform:translateY(0);}
+.web-hero-sub{
+  font-size:7px;color:var(--text-2);
+  font-weight:300;line-height:1.7;max-width:180px;
+  opacity:0;transition:opacity .5s .4s;
+}
+.web-hero-sub.in{opacity:1;}
+.web-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  margin-top:10px;padding:5px 12px;
+  background:var(--red);color:#fff;
+  font-size:6.5px;font-family:var(--fd);font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;
+  border-radius:2px;border:none;cursor:pointer;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .4s .7s,transform .4s .7s var(--ease),background .2s;
+  width:fit-content;
+}
+.web-btn.in{opacity:1;transform:translateY(0);}
+.web-btn:hover{background:#a82222;}
+.web-cards-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  opacity:0;transform:translateY(8px);
+}
+.web-card{
+  height:36px;border-radius:4px;
+  background:rgba(255,255,255,.03);
+  border:1px solid var(--border);
+  transition:border-color .2s,background .2s;
+  cursor:pointer;display:flex;align-items:flex-end;padding:6px;
+}
+.web-card:hover{border-color:rgba(139,28,28,.4);background:rgba(139,28,28,.05);}
+.web-card-label{font-size:6px;color:var(--text-3);letter-spacing:.1em;}
+
+/* ── LAYER 3: MOTION ── */
+#l-motion{background:#070707;}
+.motion-scene{position:absolute;inset:0;overflow:hidden;}
+.motion-orb{
+  position:absolute;border-radius:50%;
+  filter:blur(30px);animation-iteration-count:infinite;
+  animation-timing-function:ease-in-out;animation-direction:alternate;
+}
+.mo1{
+  width:160px;height:160px;
+  background:radial-gradient(circle,rgba(139,28,28,.45) 0%,transparent 70%);
+  top:20%;left:15%;
+  animation:orb1 6s ease-in-out infinite alternate;
+}
+.mo2{
+  width:100px;height:100px;
+  background:radial-gradient(circle,rgba(100,15,15,.35) 0%,transparent 70%);
+  bottom:15%;right:20%;
+  animation:orb2 8s ease-in-out infinite alternate;
+}
+.mo3{
+  width:70px;height:70px;
+  background:radial-gradient(circle,rgba(160,30,30,.25) 0%,transparent 70%);
+  top:55%;left:55%;
+  animation:orb1 5s 1s ease-in-out infinite alternate;
+}
+@keyframes orb1{0%{transform:translate(0,0) scale(1);}100%{transform:translate(20px,-18px) scale(1.1);}}
+@keyframes orb2{0%{transform:translate(0,0) scale(1);}100%{transform:translate(-15px,14px) scale(.9);}}
+.motion-ui{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;
+  padding:20px;
+}
+.motion-title{
+  font-family:var(--fd);font-size:clamp(12px,2vw,18px);
+  font-weight:800;letter-spacing:-.03em;color:var(--text);
+  text-align:center;opacity:0;transform:translateY(10px);
+}
+.motion-bars{
+  display:flex;align-items:flex-end;gap:4px;height:40px;
+  opacity:0;
+}
+.motion-bar{
+  width:8px;border-radius:2px 2px 0 0;
+  background:var(--red);
+  animation:barwave 1.4s ease-in-out infinite alternate;
+}
+.motion-bar:nth-child(2){animation-delay:.12s;height:70%;}
+.motion-bar:nth-child(3){animation-delay:.24s;height:90%;}
+.motion-bar:nth-child(4){animation-delay:.36s;height:55%;}
+.motion-bar:nth-child(5){animation-delay:.48s;height:80%;}
+.motion-bar:nth-child(6){animation-delay:.60s;height:40%;}
+.motion-bar:nth-child(7){animation-delay:.72s;height:65%;}
+@keyframes barwave{
+  0%{transform:scaleY(.4);opacity:.5;}
+  100%{transform:scaleY(1);opacity:1;}
+}
+.motion-float-items{
+  position:absolute;inset:0;pointer-events:none;
+}
+.motion-float{
+  position:absolute;
+  font-family:var(--fd);font-size:8px;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(139,28,28,.5);opacity:0;
+}
+.mf1{top:18%;left:8%;animation:float1 4s 0s ease-in-out infinite alternate;}
+.mf2{top:70%;right:8%;animation:float1 5s .5s ease-in-out infinite alternate;}
+.mf3{top:42%;left:50%;animation:float2 3.5s 1s ease-in-out infinite alternate;}
+@keyframes float1{0%{transform:translateY(0) rotate(-2deg);}100%{transform:translateY(-8px) rotate(2deg);}}
+@keyframes float2{0%{transform:translateY(0) rotate(1deg);}100%{transform:translateY(6px) rotate(-3deg);}}
+
+/* ── LAYER 4: STRATEGY ── */
+#l-strategy{background:#070707;}
+.strat-scene{position:absolute;inset:0;}
+.strat-canvas{position:absolute;inset:0;}/* SVG lines drawn by JS */
+.strat-nodes{position:absolute;inset:0;}
+.strat-node{
+  position:absolute;display:flex;flex-direction:column;
+  align-items:center;gap:4px;opacity:0;transform:scale(.6);
+  cursor:pointer;
+  transition:opacity .4s,transform .4s var(--ease);
+}
+.strat-node.in{opacity:1;transform:scale(1);}
+.strat-node-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--red);position:relative;
+  box-shadow:0 0 12px rgba(139,28,28,.5);
+}
+.strat-node-dot::after{
+  content:'';position:absolute;inset:-4px;
+  border-radius:50%;border:1px solid rgba(139,28,28,.3);
+  animation:ping 2s ease-out infinite;
+}
+@keyframes ping{
+  0%{transform:scale(1);opacity:.6;}
+  100%{transform:scale(2.2);opacity:0;}
+}
+.strat-node-label{
+  font-family:var(--fd);font-size:7px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-2);white-space:nowrap;
+}
+.strat-stat{
+  position:absolute;font-family:var(--fd);
+  font-weight:800;letter-spacing:-.04em;
+  color:var(--text);opacity:0;
+}
+.strat-stat-suffix{color:var(--red);}
+.strat-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  opacity:0;
+}
+.strat-center-label{
+  font-family:var(--fd);font-size:7px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--red);
+}
+.strat-center-val{
+  font-family:var(--fd);font-size:clamp(16px,2.5vw,22px);
+  font-weight:800;letter-spacing:-.04em;color:var(--text);
+}
+
+/* ── SIDE PANEL ── */
+#side-panel{
+  position:absolute;right:-340px;top:0;bottom:0;
+  width:320px;background:#0d0d0d;
+  border-left:1px solid var(--border);
+  padding:40px 32px;z-index:100;
+  transition:right .65s var(--ease);
+  display:flex;flex-direction:column;gap:20px;
+  overflow-y:auto;
+}
+#side-panel.open{right:0;}
+.panel-tag{
+  font-size:9px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--red);
+}
+.panel-h{
+  font-family:var(--fd);font-size:clamp(18px,2vw,24px);
+  font-weight:700;letter-spacing:-.025em;color:var(--text);
+  line-height:1.1;margin-top:4px;
+}
+.panel-body{
+  font-size:13px;color:var(--text-2);line-height:1.85;
+  font-weight:300;
+}
+.panel-close{
+  position:absolute;top:20px;right:20px;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--text-2);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,transform .3s;
+}
+.panel-close:hover{background:rgba(139,28,28,.1);transform:rotate(90deg);}
+.panel-points{display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+.panel-point{
+  display:flex;gap:10px;align-items:flex-start;
+  font-size:12.5px;color:var(--text-2);font-weight:300;line-height:1.7;
+}
+.panel-point::before{
+  content:'→';color:var(--red);font-size:11px;flex-shrink:0;margin-top:3px;
+}
+.panel-bar{
+  width:32px;height:1px;background:var(--red);margin:4px 0;
+}
+
+/* ── DETAIL CHIPS ── */
+.detail-chip{
+  position:absolute;z-index:30;
+  display:flex;align-items:center;gap:6px;
+  padding:5px 10px 5px 8px;
+  background:rgba(7,7,7,.85);
+  border:1px solid rgba(139,28,28,.3);
+  border-radius:20px;cursor:pointer;
+  backdrop-filter:blur(8px);
+  opacity:0;transform:scale(.85);
+  transition:border-color .25s,background .25s,transform .25s,opacity .3s;
+  white-space:nowrap;
+}
+.detail-chip:hover{
+  border-color:rgba(139,28,28,.7);
+  background:rgba(139,28,28,.1);
+  transform:scale(1.05);
+}
+.detail-chip-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0;
+}
+.detail-chip-label{
+  font-family:var(--fd);font-size:8px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--text-2);
+}
+
+/* ── CHAPTER NARRATIVE ── */
+#narrative{
+  position:absolute;left:64px;bottom:72px;
+  max-width:320px;z-index:50;
+  opacity:0;transform:translateY(16px);
+  transition:opacity .5s,transform .5s var(--ease);
+}
+#narrative.vis{opacity:1;transform:translateY(0);}
+.narr-num{
+  font-family:var(--fd);font-size:10px;letter-spacing:.22em;
+  color:var(--red);margin-bottom:10px;
+}
+.narr-h{
+  font-family:var(--fd);font-size:clamp(20px,2.2vw,28px);
+  font-weight:700;letter-spacing:-.025em;
+  color:var(--text);line-height:1.1;margin-bottom:10px;
+}
+.narr-p{
+  font-size:13px;color:var(--text-2);line-height:1.8;
+  font-weight:300;
+}
+
+/* ── OUTRO ── */
+#outro{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:120px 40px;
+  border-top:1px solid var(--border);
+  position:relative;
+}
+.outro-mesh{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(80,10,10,.2) 0%,transparent 70%);
+  pointer-events:none;
+}
+.outro-label{
+  font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--red);margin-bottom:32px;opacity:0;transform:translateY(12px);
+}
+.outro-h{
+  font-family:var(--fd);font-size:clamp(32px,5.5vw,72px);
+  font-weight:800;letter-spacing:-.04em;line-height:1.02;
+  color:var(--text);max-width:720px;margin-bottom:24px;
+  opacity:0;transform:translateY(20px);
+}
+.outro-h span{color:var(--red);}
+.outro-sub{
+  font-size:15px;color:var(--text-2);font-weight:300;
+  line-height:1.8;max-width:420px;margin-bottom:48px;
+  opacity:0;transform:translateY(16px);
+}
+.outro-btns{display:flex;gap:12px;opacity:0;transform:translateY(16px);}
+.outro-btn-p{
+  font-family:var(--fd);font-size:11px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;
+  padding:15px 36px;background:var(--red);color:#fff;
+  border:1px solid var(--red);border-radius:2px;cursor:pointer;
+  transition:background .25s,color .25s;
+}
+.outro-btn-p:hover{background:transparent;color:var(--text);}
+.outro-btn-s{
+  font-family:var(--fd);font-size:11px;font-weight:400;
+  letter-spacing:.14em;text-transform:uppercase;
+  padding:15px 36px;background:transparent;color:var(--text-2);
+  border:1px solid var(--border);border-radius:2px;cursor:pointer;
+  transition:border-color .25s,color .25s;
+}
+.outro-btn-s:hover{border-color:rgba(255,255,255,.2);color:var(--text);}
+
+/* ── GRAIN ── */
+.grain{
+  position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px 200px;
+}
+
+@media(max-width:768px){
+  #progress{display:none;}
+  #ch-label{left:24px;top:28px;}
+  #narrative{left:24px;bottom:48px;max-width:240px;}
+  .narr-h{font-size:18px;}
+  .narr-p{font-size:12px;}
+  #device{width:88vw;}
+  #side-panel{width:100%;right:-100%;}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="cur-label"></div>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="intro-mesh"></div>
+  <p class="intro-eyebrow">A TwinWaves Experiment</p>
+  <h1 class="intro-h">The Anatomy of a<br/><span>Digital Product</span></h1>
+  <p class="intro-sub">Scroll through the layers of how we build. From raw identity to living experience — every decision, every detail.</p>
+  <div class="intro-scroll">
+    <span class="intro-scroll-label">Begin</span>
+    <div class="intro-scroll-line"></div>
+  </div>
+</section>
+
+<!-- CHAPTERS -->
+<section id="chapters">
+  <!-- 4 spacers create scroll distance, one sticky stage shows everything -->
+  <div class="chapter-spacer" data-ch="0"></div>
+  <div class="chapter-spacer" data-ch="1"></div>
+  <div class="chapter-spacer" data-ch="2"></div>
+  <div class="chapter-spacer" data-ch="3"></div>
+
+  <div id="stage">
+    <div class="stage-bg"></div>
+
+    <!-- Chapter label top-left -->
+    <div id="ch-label">
+      <span class="ch-num" id="ch-num-el">01</span>
+      <div class="ch-divider"></div>
+      <span class="ch-name" id="ch-name-el">Brand Identity</span>
+    </div>
+
+    <!-- Device -->
+    <div id="device">
+      <div class="device-bar">
+        <div class="device-dots">
+          <div class="device-dot"></div>
+          <div class="device-dot"></div>
+          <div class="device-dot"></div>
+        </div>
+        <div class="device-url" id="device-url">about:blank</div>
+      </div>
+      <div class="device-screen" id="device-screen">
+
+        <!-- Layer 0: Empty -->
+        <div class="screen-layer" id="l-empty">
+          <div class="empty-grid"></div>
+          <div class="empty-cursor"></div>
+        </div>
+
+        <!-- Layer 1: Brand -->
+        <div class="screen-layer" id="l-brand">
+          <div class="brand-grid"></div>
+          <div class="brand-logo-wrap">
+            <svg class="brand-svg" width="80" height="80" viewBox="0 0 80 80">
+              <path id="brand-path" d="M10,60 L25,20 L40,50 L55,20 L70,60 M5,40 Q40,10 75,40"/>
+            </svg>
+            <div class="brand-wordmark">Twin<b>Waves</b></div>
+            <div class="brand-tagline">Premium Digital Experiences</div>
+            <div class="brand-palette">
+              <div class="brand-swatch" style="background:#070707;" data-info="brand"></div>
+              <div class="brand-swatch" style="background:#8B1C1C;" data-info="brand"></div>
+              <div class="brand-swatch" style="background:#ece8e1;" data-info="brand"></div>
+              <div class="brand-swatch" style="background:#6e6b67;" data-info="brand"></div>
+            </div>
+          </div>
+          <!-- Chips -->
+          <div class="detail-chip" id="chip-brand" style="top:12%;right:8%;" data-panel="brand">
+            <div class="detail-chip-dot"></div>
+            <span class="detail-chip-label">Identity System</span>
+          </div>
+        </div>
+
+        <!-- Layer 2: Web -->
+        <div class="screen-layer" id="l-web">
+          <div class="web-layout">
+            <div class="web-nav-bar" id="web-nav">
+              <div class="web-nav-logo">Twin<b>Waves</b></div>
+              <div class="web-nav-links">
+                <div class="web-nav-link">Work</div>
+                <div class="web-nav-link">Services</div>
+                <div class="web-nav-link">Contact</div>
+              </div>
+            </div>
+            <div class="web-hero-block" id="web-hero">
+              <div class="web-hero-h">
+                <span class="line"><span id="wh1">Premium Digital</span></span>
+                <span class="line"><span id="wh2">Experiences.</span></span>
+              </div>
+              <div class="web-hero-sub" id="web-sub">Crafted for brands that demand more.</div>
+              <button class="web-btn" id="web-cta" data-panel="web">Explore Work →</button>
+            </div>
+            <div class="web-cards-row" id="web-cards">
+              <div class="web-card" data-panel="web"><span class="web-card-label">Brand</span></div>
+              <div class="web-card" data-panel="web"><span class="web-card-label">Web</span></div>
+              <div class="web-card" data-panel="web"><span class="web-card-label">Motion</span></div>
+            </div>
+          </div>
+          <div class="detail-chip" id="chip-web" style="top:10%;right:8%;" data-panel="web">
+            <div class="detail-chip-dot"></div>
+            <span class="detail-chip-label">Engineering</span>
+          </div>
+        </div>
+
+        <!-- Layer 3: Motion -->
+        <div class="screen-layer" id="l-motion">
+          <div class="motion-scene">
+            <div class="motion-orb mo1"></div>
+            <div class="motion-orb mo2"></div>
+            <div class="motion-orb mo3"></div>
+          </div>
+          <div class="motion-float-items">
+            <div class="motion-float mf1">Motion</div>
+            <div class="motion-float mf2">Direction</div>
+            <div class="motion-float mf3">Energy</div>
+          </div>
+          <div class="motion-ui">
+            <div class="motion-title" id="mot-title">Everything<br/>in motion.</div>
+            <div class="motion-bars" id="mot-bars">
+              <div class="motion-bar" style="height:60%;"></div>
+              <div class="motion-bar"></div>
+              <div class="motion-bar"></div>
+              <div class="motion-bar"></div>
+              <div class="motion-bar"></div>
+              <div class="motion-bar"></div>
+              <div class="motion-bar"></div>
+            </div>
+          </div>
+          <div class="detail-chip" id="chip-motion" style="top:12%;right:8%;" data-panel="motion">
+            <div class="detail-chip-dot"></div>
+            <span class="detail-chip-label">Motion Design</span>
+          </div>
+        </div>
+
+        <!-- Layer 4: Strategy -->
+        <div class="screen-layer" id="l-strategy">
+          <div class="strat-scene">
+            <svg class="strat-canvas" id="strat-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="strat-nodes" id="strat-nodes">
+              <div class="strat-node" id="sn0" style="top:18%;left:15%;" data-panel="strategy">
+                <div class="strat-node-dot"></div>
+                <div class="strat-node-label">Audience</div>
+              </div>
+              <div class="strat-node" id="sn1" style="top:14%;right:15%;" data-panel="strategy">
+                <div class="strat-node-dot"></div>
+                <div class="strat-node-label">Channel</div>
+              </div>
+              <div class="strat-node" id="sn2" style="bottom:22%;left:12%;" data-panel="strategy">
+                <div class="strat-node-dot"></div>
+                <div class="strat-node-label">Growth</div>
+              </div>
+              <div class="strat-node" id="sn3" style="bottom:18%;right:18%;" data-panel="strategy">
+                <div class="strat-node-dot"></div>
+                <div class="strat-node-label">Revenue</div>
+              </div>
+            </div>
+            <!-- Stats -->
+            <div class="strat-stat" id="ss0" style="top:42%;left:8%;font-size:clamp(13px,2vw,18px);">
+              <span class="strat-val" data-target="98">0</span><span class="strat-stat-suffix">%</span>
+              <div style="font-size:7px;font-family:var(--fd);color:var(--text-2);font-weight:400;letter-spacing:.1em;margin-top:2px;">Retention</div>
+            </div>
+            <div class="strat-stat" id="ss1" style="top:38%;right:8%;font-size:clamp(13px,2vw,18px);">
+              <span class="strat-val" data-target="47">0</span><span class="strat-stat-suffix">+</span>
+              <div style="font-size:7px;font-family:var(--fd);color:var(--text-2);font-weight:400;letter-spacing:.1em;margin-top:2px;">Projects</div>
+            </div>
+            <div class="strat-center" id="strat-center">
+              <div class="strat-center-label">Strategy</div>
+              <div class="strat-center-val">Results</div>
+            </div>
+          </div>
+          <div class="detail-chip" id="chip-strategy" style="top:12%;right:8%;" data-panel="strategy">
+            <div class="detail-chip-dot"></div>
+            <span class="detail-chip-label">Digital Strategy</span>
+          </div>
+        </div>
+
+      </div><!-- /device-screen -->
+    </div><!-- /device -->
+
+    <!-- Narrative bottom-left -->
+    <div id="narrative">
+      <div class="narr-num" id="narr-num">01 / 04</div>
+      <div class="narr-h" id="narr-h">Where identity<br/>begins.</div>
+      <p class="narr-p" id="narr-p">Every great digital product starts with a mark. A colour. A feeling. Before a line of code is written, we define who you are.</p>
+    </div>
+
+  </div><!-- /stage -->
+</section>
+
+<!-- SIDE PANEL -->
+<div id="side-panel">
+  <button class="panel-close" id="panel-close">✕</button>
+  <div class="panel-tag" id="panel-tag">Brand Identity</div>
+  <div class="panel-bar"></div>
+  <div class="panel-h" id="panel-h">The Foundation of Everything</div>
+  <p class="panel-body" id="panel-body">Before pixels, before code — identity is the soul of your product.</p>
+  <div class="panel-points" id="panel-points"></div>
+</div>
+
+<!-- OUTRO -->
+<section id="outro">
+  <div class="outro-mesh"></div>
+  <p class="outro-label">TwinWaves Digital</p>
+  <h2 class="outro-h">Four layers.<br/><span>One remarkable</span><br/>product.</h2>
+  <p class="outro-sub">This is how we work. This is what we build. Every project gets all four layers — nothing less.</p>
+  <div class="outro-btns">
+    <button class="outro-btn-p">Start a Project</button>
+    <button class="outro-btn-s">Back to Site</button>
+  </div>
+</section>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ══ CURSOR ══════════════════════════════ */
+const dot  = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+const lbl  = document.getElementById('cur-label');
+const mouse = {x:0,y:0};
+const rpos  = {x:0,y:0};
+let raf;
+
+document.addEventListener('pointermove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  gsap.to(dot, {x:mouse.x, y:mouse.y, duration:.08, ease:'none'});
+});
+(function tick(){
+  rpos.x += (mouse.x - rpos.x) * .1;
+  rpos.y += (mouse.y - rpos.y) * .1;
+  gsap.set(ring, {x:rpos.x, y:rpos.y});
+  gsap.set(lbl,  {x:rpos.x, y:rpos.y + 30});
+  requestAnimationFrame(tick);
+})();
+
+const setCursorLabel = (text) => {
+  lbl.textContent = text;
+  lbl.style.opacity = text ? '1' : '0';
+};
+
+document.querySelectorAll('[data-panel], .brand-swatch, .web-card, .strat-node').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('h'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('h'));
+});
+
+/* ══ CHAPTER DATA ════════════════════════ */
+const CHAPTERS = [
+  {
+    num:'01', name:'Brand Identity',
+    url:'brand.twinwaves.in',
+    narr:{ n:'01 / 04', h:'Where identity\nbegins.', p:'Every great digital product starts with a mark. A colour. A feeling. Before a line of code is written, we define who you are.' },
+    layers: ['l-empty','l-brand'],
+    panel: {
+      tag:'Brand Identity', h:'The Foundation of Everything',
+      body:'Before pixels, before code — identity is the soul of your product. We build brand systems that work across every surface.',
+      points:['Visual language: logo, colour, typography','Voice and positioning strategy','Brand guidelines document','Asset library ready for production']
+    }
+  },
+  {
+    num:'02', name:'Web Design & Build',
+    url:'web.twinwaves.in',
+    narr:{ n:'02 / 04', h:'Precision\nengineering.', p:'Your identity translated into pixels, interactions, and code. Performance-first, aesthetics-led, built to endure.' },
+    layers: ['l-brand','l-web'],
+    panel: {
+      tag:'Web Design & Build', h:'Precision Meets Aesthetics',
+      body:'We design and build bespoke digital products — not templates. Every component is crafted for your brand, your users, your goals.',
+      points:['UI/UX design in Figma','Custom-coded in React or Next.js','Performance optimised (Core Web Vitals)','CMS or headless backend integration']
+    }
+  },
+  {
+    num:'03', name:'Motion Direction',
+    url:'motion.twinwaves.in',
+    narr:{ n:'03 / 04', h:'Alive in\nevery frame.', p:'Static is forgettable. Motion is the difference between a site people use and a site people share. We make things breathe.' },
+    layers: ['l-web','l-motion'],
+    panel: {
+      tag:'Motion Direction', h:'The Layer That Makes It Alive',
+      body:'Thoughtful animation transforms a good product into one people remember. We direct every transition, every micro-interaction.',
+      points:['Page transition choreography','Scroll-driven narrative sequences','Micro-interaction design','Video and motion content for campaigns']
+    }
+  },
+  {
+    num:'04', name:'Digital Strategy',
+    url:'strategy.twinwaves.in',
+    narr:{ n:'04 / 04', h:'Measured.\nIterated.\nGrown.', p:'A beautiful product that nobody finds is a failed product. Strategy closes the loop — from launch to measurable, lasting growth.' },
+    layers: ['l-motion','l-strategy'],
+    panel: {
+      tag:'Digital Strategy', h:'From Launch to Growth',
+      body:'We architect the path from visibility to conversion. Audience insight, channel strategy, and growth architecture built around your goals.',
+      points:['Audience research and segmentation','SEO architecture and content strategy','Performance analytics and reporting','Channel planning and paid strategy']
+    }
+  },
+];
+
+/* ══ PROGRESS DOTS ═══════════════════════ */
+const prog = document.getElementById('progress');
+CHAPTERS.forEach((ch, i) => {
+  const d = document.createElement('div');
+  d.className = 'prog-dot' + (i===0?' active':'');
+  d.dataset.ch = i;
+  const l = document.createElement('div');
+  l.className = 'prog-dot-label';
+  l.textContent = ch.name;
+  d.appendChild(l);
+  d.addEventListener('click', () => {
+    const spacer = document.querySelectorAll('.chapter-spacer')[i];
+    spacer.scrollIntoView({behavior:'smooth'});
+  });
+  prog.appendChild(d);
+});
+document.body.appendChild(prog);
+
+const setActive = (i) => {
+  document.querySelectorAll('.prog-dot').forEach((d,j) => {
+    d.classList.toggle('active', j===i);
+  });
+};
+
+/* ══ INTRO ANIMATION ════════════════════ */
+const tl0 = gsap.timeline({delay:.3});
+tl0.to('.intro-eyebrow', {opacity:1, y:0, duration:.9, ease:'power3.out'})
+   .to('.intro-h',       {opacity:1, y:0, duration:1.2, ease:'power4.out'}, '-=.5')
+   .to('.intro-sub',     {opacity:1, y:0, duration:1.0, ease:'power3.out'}, '-=.6')
+   .to('.intro-scroll',  {opacity:1, duration:.8, ease:'power2.out'}, '-=.3');
+
+/* ══ CHAPTER ENGINE ══════════════════════ */
+let currentCh = -1;
+const chLabel    = document.getElementById('ch-label');
+const chNumEl    = document.getElementById('ch-num-el');
+const chNameEl   = document.getElementById('ch-name-el');
+const narrativeEl= document.getElementById('narrative');
+const narrNum    = document.getElementById('narr-num');
+const narrH      = document.getElementById('narr-h');
+const narrP      = document.getElementById('narr-p');
+const deviceUrl  = document.getElementById('device-url');
+
+const showLayer = (id, show) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (show) {
+    el.style.opacity = '1';
+    el.classList.add('active');
+  } else {
+    el.style.opacity = '0';
+    el.classList.remove('active');
+  }
+};
+
+/* ── Brand chapter animations ── */
+const animBrand = () => {
+  const path = document.getElementById('brand-path');
+  if (!path) return;
+  const len = path.getTotalLength();
+  gsap.set(path, {strokeDasharray:len, strokeDashoffset:len});
+  gsap.to(document.querySelector('.brand-grid'), {opacity:1, duration:.5});
+  gsap.to(path, {strokeDashoffset:0, duration:1.4, ease:'power2.inOut'});
+  gsap.to('.brand-wordmark', {opacity:1, y:0, duration:.8, delay:.9, ease:'power3.out'});
+  gsap.to('.brand-tagline',  {opacity:1, duration:.6, delay:1.2, ease:'power2.out'});
+  gsap.to('.brand-palette',  {opacity:1, duration:.6, delay:1.4, ease:'power2.out'});
+  gsap.to('#chip-brand',     {opacity:1, scale:1, duration:.5, delay:1.6, ease:'back.out(2)'});
+};
+
+/* ── Web chapter animations ── */
+const animWeb = () => {
+  const nav   = document.getElementById('web-nav');
+  const hero  = document.getElementById('web-hero');
+  const cards = document.getElementById('web-cards');
+  const wh1   = document.getElementById('wh1');
+  const wh2   = document.getElementById('wh2');
+  const sub   = document.getElementById('web-sub');
+  const cta   = document.getElementById('web-cta');
+
+  gsap.to(nav,   {opacity:1, y:0, duration:.6, ease:'power3.out'});
+  gsap.to(hero,  {opacity:1, y:0, duration:.7, delay:.2, ease:'power3.out'});
+  setTimeout(()=>{ wh1.classList.add('in'); }, 350);
+  setTimeout(()=>{ wh2.classList.add('in'); }, 500);
+  setTimeout(()=>{ sub.classList.add('in'); }, 700);
+  setTimeout(()=>{ cta.classList.add('in'); }, 750);
+  gsap.to(cards, {opacity:1, y:0, duration:.6, delay:.7, ease:'power3.out'});
+  gsap.to('#chip-web', {opacity:1, scale:1, duration:.5, delay:1.0, ease:'back.out(2)'});
+};
+
+/* ── Motion chapter animations ── */
+const animMotion = () => {
+  const title = document.getElementById('mot-title');
+  const bars  = document.getElementById('mot-bars');
+  const floats= document.querySelectorAll('.motion-float');
+  gsap.to(title, {opacity:1, y:0, duration:.8, ease:'power3.out'});
+  gsap.to(bars,  {opacity:1, duration:.6, delay:.4, ease:'power2.out'});
+  floats.forEach((f,i) => gsap.to(f, {opacity:1, duration:.5, delay:.6 + i*.15}));
+  gsap.to('#chip-motion', {opacity:1, scale:1, duration:.5, delay:1.0, ease:'back.out(2)'});
+};
+
+/* ── Strategy chapter animations ── */
+const animStrategy = () => {
+  const svg   = document.getElementById('strat-svg');
+  const nodes = document.querySelectorAll('.strat-node');
+  const stats = document.querySelectorAll('.strat-stat');
+  const center= document.getElementById('strat-center');
+  const screen= document.getElementById('device-screen');
+
+  /* Show nodes with stagger */
+  nodes.forEach((n,i) => setTimeout(()=> n.classList.add('in'), i*150));
+
+  /* Draw connecting lines between nodes using SVG */
+  setTimeout(()=>{
+    const sRect = screen.getBoundingClientRect();
+    svg.innerHTML = '';
+    const ns = Array.from(nodes);
+    const pairs = [[0,1],[0,2],[1,3],[2,3],[0,3],[1,2]];
+    pairs.forEach(([a,b], i) => {
+      const ra = ns[a].getBoundingClientRect();
+      const rb = ns[b].getBoundingClientRect();
+      const x1 = ra.left + ra.width/2  - sRect.left;
+      const y1 = ra.top  + ra.height/2 - sRect.top;
+      const x2 = rb.left + rb.width/2  - sRect.left;
+      const y2 = rb.top  + rb.height/2 - sRect.top;
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+      line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+      line.setAttribute('stroke','rgba(139,28,28,0.25)');
+      line.setAttribute('stroke-width','1');
+      const len = Math.sqrt((x2-x1)**2+(y2-y1)**2);
+      line.style.strokeDasharray = len;
+      line.style.strokeDashoffset = len;
+      svg.appendChild(line);
+      gsap.to(line, {strokeDashoffset:0, duration:.6, delay:.3+i*.08, ease:'power2.inOut',
+        attr:{strokeDashoffset:0}});
+      setTimeout(()=>{
+        line.style.strokeDashoffset='0';
+      }, (300+i*80));
+    });
+  }, 200);
+
+  /* Count-up stats */
+  stats.forEach((s,i) => {
+    gsap.to(s, {opacity:1, duration:.5, delay:.5+i*.15, ease:'power2.out'});
+    const valEl = s.querySelector('.strat-val');
+    if (valEl) {
+      const target = parseInt(valEl.dataset.target);
+      gsap.fromTo({v:0},{v:0},{v:target, duration:2, delay:.8+i*.15, ease:'power3.out',
+        onUpdate: function(){ valEl.textContent = Math.round(this.targets()[0].v); }
+      });
+    }
+  });
+
+  gsap.to(center, {opacity:1, duration:.6, delay:.7, ease:'power3.out'});
+  gsap.to('#chip-strategy', {opacity:1, scale:1, duration:.5, delay:1.2, ease:'back.out(2)'});
+};
+
+/* ── Reset layer ── */
+const resetLayer = (id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  /* Brand */
+  const path = el.querySelector('.brand-svg path');
+  if (path) { gsap.set(path, {strokeDashoffset: 1000}); }
+  el.querySelectorAll('.brand-wordmark,.brand-tagline,.brand-palette,.brand-grid').forEach(e=>{
+    gsap.set(e, {opacity:0, y: e.classList.contains('brand-wordmark') ? 8 : 0});
+  });
+  /* Web */
+  const nav=el.querySelector('#web-nav'),hero=el.querySelector('#web-hero'),cards=el.querySelector('#web-cards');
+  if(nav){gsap.set(nav,{opacity:0,y:-10});}
+  if(hero){gsap.set(hero,{opacity:0,y:10});}
+  if(cards){gsap.set(cards,{opacity:0,y:8});}
+  el.querySelectorAll('.web-hero-h .line span').forEach(s=>s.classList.remove('in'));
+  const sub2=el.querySelector('#web-sub'); if(sub2) sub2.classList.remove('in');
+  const cta2=el.querySelector('#web-cta'); if(cta2) cta2.classList.remove('in');
+  /* Motion */
+  const mt=el.querySelector('#mot-title'),mb=el.querySelector('#mot-bars');
+  if(mt){gsap.set(mt,{opacity:0,y:10});}
+  if(mb){gsap.set(mb,{opacity:0});}
+  el.querySelectorAll('.motion-float').forEach(f=>gsap.set(f,{opacity:0}));
+  /* Strategy */
+  el.querySelectorAll('.strat-node').forEach(n=>n.classList.remove('in'));
+  el.querySelectorAll('.strat-stat').forEach(s=>gsap.set(s,{opacity:0}));
+  const sc=el.querySelector('#strat-center'); if(sc)gsap.set(sc,{opacity:0});
+  const ss=el.querySelector('#strat-svg'); if(ss)ss.innerHTML='';
+  /* Chips */
+  el.querySelectorAll('.detail-chip').forEach(c=>gsap.set(c,{opacity:0,scale:.85}));
+};
+
+/* ── Enter chapter ── */
+const enterChapter = (i) => {
+  if (i === currentCh) return;
+  const ch = CHAPTERS[i];
+  currentCh = i;
+
+  /* Update label */
+  chNumEl.textContent  = ch.num;
+  chNameEl.textContent = ch.name;
+  deviceUrl.textContent = ch.url;
+  chLabel.classList.add('vis');
+  prog.classList.add('vis');
+  setActive(i);
+
+  /* Narrative */
+  narrativeEl.classList.remove('vis');
+  setTimeout(()=>{
+    narrNum.textContent = ch.narr.n;
+    narrH.innerHTML     = ch.narr.h.replace(/\n/g,'<br/>');
+    narrP.textContent   = ch.narr.p;
+    narrativeEl.classList.add('vis');
+  }, 200);
+
+  /* Layer transition */
+  ch.layers.forEach((id, li) => {
+    if (li === 0) {
+      /* Fade out previous layer */
+      gsap.to(document.getElementById(id), {opacity:0, duration:.5, ease:'power2.in',
+        onComplete:() => { showLayer(id, false); resetLayer(id); }
+      });
+    } else {
+      /* Fade in new layer */
+      setTimeout(()=>{
+        showLayer(id, true);
+        gsap.fromTo(document.getElementById(id),
+          {opacity:0}, {opacity:1, duration:.6, ease:'power2.out'});
+        /* Run chapter animation */
+        if (id === 'l-brand')    animBrand();
+        if (id === 'l-web')      animWeb();
+        if (id === 'l-motion')   animMotion();
+        if (id === 'l-strategy') animStrategy();
+      }, 300);
+    }
+  });
+};
+
+/* ══ SCROLLTRIGGER PER CHAPTER ══════════ */
+/* Show empty screen first, then brand layer on load */
+showLayer('l-empty', true);
+gsap.set('#l-empty', {opacity:1});
+
+/* Pre-show brand layer hidden but ready */
+document.getElementById('l-brand').style.opacity = '0';
+
+const spacers = document.querySelectorAll('.chapter-spacer');
+spacers.forEach((sp, i) => {
+  ScrollTrigger.create({
+    trigger: sp,
+    start: 'top 60%',
+    end: 'bottom 40%',
+    onEnter:      () => enterChapter(i),
+    onEnterBack:  () => enterChapter(i),
+  });
+});
+
+/* ── Fallback: trigger ch0 on load after short delay ──
+   Handles local file / slow ScrollTrigger init */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (currentCh === -1) {
+      showLayer('l-empty', false);
+      enterChapter(0);
+    }
+  }, 800);
+});
+
+/* Also trigger based on raw scroll position as fallback */
+let lastScrollFallback = -1;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const chaptersEl = document.getElementById('chapters');
+  if (!chaptersEl) return;
+  const chapStart = chaptersEl.offsetTop;
+  const chapH = chaptersEl.offsetHeight / 4;
+  const idx = Math.min(3, Math.max(0, Math.floor((y - chapStart + window.innerHeight * 0.4) / chapH)));
+  if (y >= chapStart - window.innerHeight * 0.6 && idx !== lastScrollFallback) {
+    lastScrollFallback = idx;
+    enterChapter(idx);
+  }
+}, { passive: true });
+
+/* Show/hide stage UI based on chapters section */
+ScrollTrigger.create({
+  trigger: '#chapters',
+  start: 'top 80%',
+  end: 'bottom 20%',
+  onLeave: () => {
+    chLabel.classList.remove('vis');
+    narrativeEl.classList.remove('vis');
+    prog.classList.remove('vis');
+  },
+  onEnterBack: () => {
+    chLabel.classList.add('vis');
+    narrativeEl.classList.add('vis');
+    prog.classList.add('vis');
+  }
+});
+
+/* Device tilt on scroll */
+ScrollTrigger.create({
+  trigger: '#chapters',
+  start: 'top top',
+  end: 'bottom bottom',
+  scrub: 2,
+  onUpdate: self => {
+    const p = self.progress;
+    const tiltY = Math.sin(p * Math.PI * 2) * 4;
+    gsap.to('#device', {rotateY: tiltY, duration:.5, ease:'none'});
+  }
+});
+
+/* ══ OUTRO ANIMATIONS ════════════════════ */
+ScrollTrigger.create({
+  trigger: '#outro',
+  start: 'top 75%',
+  once: true,
+  onEnter: () => {
+    gsap.timeline()
+      .to('.outro-label',{opacity:1,y:0,duration:.7,ease:'power3.out'})
+      .to('.outro-h',    {opacity:1,y:0,duration:1.1,ease:'power4.out'},'-=.3')
+      .to('.outro-sub',  {opacity:1,y:0,duration:.9,ease:'power3.out'},'-=.5')
+      .to('.outro-btns', {opacity:1,y:0,duration:.8,ease:'power3.out'},'-=.4');
+  }
+});
+
+/* ══ SIDE PANEL ══════════════════════════ */
+const panel     = document.getElementById('side-panel');
+const panelTag  = document.getElementById('panel-tag');
+const panelH    = document.getElementById('panel-h');
+const panelBody = document.getElementById('panel-body');
+const panelPts  = document.getElementById('panel-points');
+const panelClose= document.getElementById('panel-close');
+
+const PANEL_DATA = {
+  brand: {
+    tag:'Brand Identity', h:'The Foundation of Everything',
+    body:'Before pixels, before code — identity is the soul of your product. We build brand systems that work across every surface and every scale.',
+    points:['Visual language: logo, colour, typography','Voice and positioning strategy','Brand guidelines document','Asset library ready for production']
+  },
+  web: {
+    tag:'Web Design & Build', h:'Precision Meets Aesthetics',
+    body:'We design and build bespoke digital products — not templates. Every component is crafted for your brand, your users, your goals.',
+    points:['UI/UX design in Figma','Custom-coded in React or Next.js','Performance optimised (Core Web Vitals)','CMS or headless backend integration']
+  },
+  motion: {
+    tag:'Motion Direction', h:'The Layer That Makes It Alive',
+    body:'Thoughtful animation transforms a good product into one people remember and share. We direct every transition, every micro-interaction.',
+    points:['Page transition choreography','Scroll-driven narrative sequences','Micro-interaction design','Video and motion content for campaigns']
+  },
+  strategy: {
+    tag:'Digital Strategy', h:'From Launch to Growth',
+    body:'We architect the path from visibility to conversion. Audience insight, channel strategy, and growth architecture built around your goals.',
+    points:['Audience research and segmentation','SEO architecture and content strategy','Performance analytics and reporting','Channel planning and paid strategy']
+  }
+};
+
+const openPanel = (key) => {
+  const d = PANEL_DATA[key];
+  if (!d) return;
+  panelTag.textContent  = d.tag;
+  panelH.textContent    = d.h;
+  panelBody.textContent = d.body;
+  panelPts.innerHTML = '';
+  d.points.forEach(pt => {
+    const div = document.createElement('div');
+    div.className = 'panel-point';
+    div.textContent = pt;
+    panelPts.appendChild(div);
+  });
+  panel.classList.add('open');
+};
+
+panelClose.addEventListener('click', () => panel.classList.remove('open'));
+
+document.querySelectorAll('[data-panel]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    openPanel(el.dataset.panel);
+  });
+});
+
+/* Click outside panel to close */
+document.addEventListener('click', e => {
+  if (panel.classList.contains('open') && !panel.contains(e.target)) {
+    panel.classList.remove('open');
+  }
+});
+
+/* ══ STRATEGY SVG LINES FIX ════════════ */
+/* Re-draw lines after any resize */
+window.addEventListener('resize', () => {
+  ScrollTrigger.refresh();
+  if (currentCh === 3) {
+    document.getElementById('strat-svg').innerHTML = '';
+    animStrategy();
+  }
+});
+</script>
+</body>
+</html>
